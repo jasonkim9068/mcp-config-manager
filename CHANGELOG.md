@@ -4,6 +4,8 @@ All notable changes to MCP Config Manager are documented in this file.
 
 ## [Unreleased]
 
+- Added optional `--summary` for a compact, redacted CLI report.
+
 - Added CI, Python, and License badges in `README.md`.
 - Added `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and GitHub issue/PR templates.
 - Current baseline includes:

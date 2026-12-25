@@ -13,11 +13,14 @@ Inspect and combine local JSON server profiles without executing commands, conta
 ~~~sh
 python mcp_config.py local.json
 python mcp_config.py local.json remote.json
+python mcp_config.py local.json remote.json --summary
 python mcp_config.py local.json remote.json --write-new merged.json
 python -m unittest discover -v
 ~~~
 
 The sample profiles contain no real service endpoints or credentials. The dry run prints only entry numbers, transports and findings. Compare the numbers with the order of the keys in your input. A clean merge has two entries. A second write to the same path fails.
+
+Use `--summary` for one line with PASS/FAIL, the total number of entries, counts by transport, unclassified entries (invalid names, server objects or transports), and the number of review findings. It never includes input names or values. The detailed JSON report remains the default, and the exit codes are unchanged. If input or output operations fail, the CLI still reports an error with exit code 2.
 
 ## Supported behavior
 

@@ -139,21 +139,39 @@ def merge(profiles):
     return result,root
 
 
+def format_summary(report, entry_count):
+    counts = dict.fromkeys(("stdio", "http", "sse"), 0)
+    for entry in report["servers"]:
+        counts[entry["transport"]] += 1
+    unclassified = entry_count - sum(counts.values())
+    findings = len(report["findings"])
+    status = "FAIL" if findings else "PASS"
+    return (f"{status} entries={entry_count} stdio={counts['stdio']} "
+            f"http={counts['http']} sse={counts['sse']} "
+            f"unclassified={unclassified} findings={findings}")
+
+
 def main(argv=None):
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("files",nargs="+")
     cli.add_argument("--write-new",help="Save reviewed configurations to a new private file")
+    cli.add_argument("--summary",action="store_true",help="Print a compact report with counts only")
     args=cli.parse_args(argv)
     try:
         obj,key=merge([parse(Path(f).read_text(encoding="utf-8-sig")) for f in args.files])
         report=inspect(obj,key)
-        print(json.dumps(report,indent=2))
+        if not args.summary:
+            print(json.dumps(report,indent=2))
         if report["findings"]:
+            if args.summary:
+                print(format_summary(report,len(obj[key])))
             return 1
         if args.write_new:
             import os
             with os.fdopen(os.open(args.write_new,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600),"w",encoding="utf8") as fh:
                 json.dump(obj,fh,indent=2)
+        if args.summary:
+            print(format_summary(report,len(obj[key])))
         return 0
     except (OSError,ValueError,RecursionError) as err:
         cli.error("File operation failed; check input and choose an unused output path" if isinstance(err,OSError) else str(err))
